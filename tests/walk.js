@@ -134,6 +134,16 @@ describe('Walk', () => {
         expect(rel(files)).to.eql(all);
     });
 
+    it('walk sync as web stream', async () => {
+        let stream = walkSync({ cwd: dir }).stream();
+        let files = [];
+        expect(stream).to.be.instanceOf(ReadableStream);
+        for await (let file of stream) {
+            files.push(file);
+        }
+        expect(rel(files)).to.eql(all);
+    });
+
     it('custom File class', async () => {
         class Custom extends File {}
         class CustomWalk extends Walk {

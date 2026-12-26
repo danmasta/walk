@@ -217,6 +217,7 @@ export class WalkSync<F extends File = File> extends Walker<F> implements Iterab
     tap (fn: (file: F) => any): F[];
     toArray (): F[];
     toMap (): Map<string, F>;
+    stream (): ReadableStream<F>;
 }
 
 export function walk<F extends File = File> (paths?: Paths | null, opts?: WalkOptions<F>): Walk<F>;
