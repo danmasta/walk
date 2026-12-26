@@ -125,10 +125,10 @@ export class File {
     statSync (refresh?: boolean): Stat | undefined;
     read (opts?: ReadOptions): Promise<string | Uint8Array>;
     readSync (opts?: ReadOptions): string | Uint8Array;
-    readAsString (opts?: ReadOptions): Promise<string>;
-    readAsStringSync (opts?: ReadOptions): string;
-    readAsBuffer (opts?: ReadOptions): Promise<Uint8Array>;
-    readAsBufferSync (opts?: ReadOptions): Uint8Array;
+    readText (opts?: ReadOptions): Promise<string>;
+    readTextSync (opts?: ReadOptions): string;
+    readBytes (opts?: ReadOptions): Promise<Uint8Array>;
+    readBytesSync (opts?: ReadOptions): Uint8Array;
     write (data: string | Bytes, opts?: WriteOptions): Promise<void>;
     writeSync (data: string | Bytes, opts?: WriteOptions): void;
     append (data: string | Bytes, opts?: WriteOptions): Promise<void>;
@@ -144,7 +144,7 @@ export class File {
     writable (opts?: object): WritableStream<string | Bytes>;
     import (): Promise<any>;
     isModule (): boolean;
-    isBuffer (): boolean;
+    isBytes (): boolean;
     isStream (): boolean;
     isNull (): boolean;
     isNil (): boolean;

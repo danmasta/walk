@@ -49,7 +49,12 @@ describe('Dest', () => {
         await file.copyTo(out + '/l');
         file.contents = new DataView(new TextEncoder().encode('view').buffer);
         await file.copyTo(out + '/m');
-        expect(['a', 'b', 'c', 'd', 'e', 'f', 'k', 'l', 'm'].map(read)).to.eql(['string', 'buffer', 'bytes', 'web', 'node', 'gen', 'blob', 'ui16', 'view']);
+        file.contents = new TransformStream();
+        await Promise.all([
+            new Blob(['transform']).stream().pipeTo(file.contents.writable),
+            file.copyTo(out + '/n')
+        ]);
+        expect(['a', 'b', 'c', 'd', 'e', 'f', 'k', 'l', 'm', 'n'].map(read)).to.eql(['string', 'buffer', 'bytes', 'web', 'node', 'gen', 'blob', 'ui16', 'view', 'transform']);
         file.contents = { a: 1 };
         await file.copyTo(out + '/g');
         await file.copyTo(out + '/h', { serialize: (obj, src, dest) => src.base + ':' + dest.base + ':' + Object.keys(obj) });

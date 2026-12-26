@@ -138,9 +138,9 @@ Name | Description
 -----|------------
 `relative(from?)` | Returns the relative path from `from`. Default is `cwd`
 `stat(refresh?)` | Returns a promise with `{ type, size, mtime, mode }`. The result is cached, pass `true` to read again
-`read(opts?)` | Read contents. Returns a `string` or `buffer` based on encoding
-`readAsString(opts?)` | Read contents as a `string`. Throws if no encoding is set
-`readAsBuffer(opts?)` | Read contents as a `buffer`
+`read(opts?)` | Read contents. Returns a `string` or bytes based on encoding
+`readText(opts?)` | Read contents as a `string`. Throws if no encoding is set
+`readBytes(opts?)` | Read contents as bytes
 `write(data, opts?)` | Write data
 `append(data, opts?)` | Append data
 `mkdir()` | Create the parent directory and its parents, or the path itself if the file is a directory. No error if it exists
@@ -156,18 +156,18 @@ Name | Description
 `isFile()` | Returns `true` if type is a regular file
 `isDirectory()` | Returns `true` if type is a directory
 `isSymbolicLink()` | Returns `true` if type is a symbolic link
-`isFIFO()` | Returns `true` if type is a fifo pipe
+`isFIFO()` | Returns `true` if type is a FIFO pipe
 `isSocket()` | Returns `true` if type is a socket
 `isBlockDevice()` | Returns `true` if type is a block device
 `isCharacterDevice()` | Returns `true` if type is a character device
 `isString()` | Returns `true` if `contents` is a `string`
-`isBuffer()` | Returns `true` if `contents` is a `buffer`
-`isStream()` | Returns `true` if `contents` is a `stream`
+`isBytes()` | Returns `true` if `contents` is bytes, like a typed array or node buffer
+`isStream()` | Returns `true` if `contents` is a readable or transform `stream`
 `isModule()` | Returns `true` if `contents` is a module
 `isNull()` | Returns `true` if `contents` is `null`
 `isNil()` | Returns `true` if `contents` is `null` or `undefined`
 
-Sync versions: `statSync`, `readSync`, `readAsStringSync`, `readAsBufferSync`, `writeSync`, `appendSync`, `mkdirSync`, `removeSync`, `isEmptySync`, `bomSync`
+Sync versions: `statSync`, `readSync`, `readTextSync`, `readBytesSync`, `writeSync`, `appendSync`, `mkdirSync`, `removeSync`, `isEmptySync`, `bomSync`
 
 #### Copying
 `copyTo` writes `contents` if it is set, otherwise it copies the file's bytes by stream. This also works between files that use different fs adapters
@@ -178,6 +178,7 @@ Contents | Written as
 `string` | The string, using the file's encoding
 `Buffer`, typed array, `DataView`, `ArrayBuffer` | The bytes
 `ReadableStream`, `Blob` | Piped to dest
+`TransformStream` | Its readable side is piped to dest
 Async iterable, like a node stream | Piped to dest
 Anything else | Passed to the `serialize` function, then written. Default is `JSON.stringify`
 

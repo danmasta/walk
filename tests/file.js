@@ -2,6 +2,7 @@ import { isModule } from 'lo';
 import { Buffer } from 'node:buffer';
 import { rmSync } from 'node:fs';
 import { sep } from 'node:path';
+import { Readable, Transform, Writable } from 'node:stream';
 import { FILETYPE } from '../index.js';
 
 describe('File', () => {
@@ -69,16 +70,35 @@ describe('File', () => {
         expect(find('link').isFIFO()).to.be.false;
     });
 
-    it('read contents as string', async () => {
-        expect(await file.read()).to.be.a('string');
-        expect(await file.readAsString()).to.be.a('string');
-        expect(file.readSync()).to.be.a('string');
-        expect(file.readAsStringSync()).to.be.a('string');
+    it('contents helpers', () => {
+        let check = contents => new File({ path: 'a.js', contents });
+        expect(check(new Uint8Array(1)).isBytes()).to.be.true;
+        expect(check(Buffer.from('a')).isBytes()).to.be.true;
+        expect(check(new DataView(new ArrayBuffer(1))).isBytes()).to.be.true;
+        expect(check(new ArrayBuffer(1)).isBytes()).to.be.false;
+        expect(check('a').isBytes()).to.be.false;
+        expect(check('a').isString()).to.be.true;
+        expect(check(null).isNull()).to.be.true;
+        expect(check(undefined).isNil()).to.be.true;
+        expect(check(new Blob(['a']).stream()).isStream()).to.be.true;
+        expect(check(Readable.from(['a'])).isStream()).to.be.true;
+        expect(check(new Transform()).isStream()).to.be.true;
+        expect(check(new TransformStream()).isStream()).to.be.true;
+        expect(check(new Writable()).isStream()).to.be.false;
+        expect(check(new WritableStream()).isStream()).to.be.false;
+        expect(check({ pipe () {}, pipeTo () {} }).isStream()).to.be.false;
     });
 
-    it('read contents as buffer', async () => {
-        expect(await file.readAsBuffer()).to.be.instanceOf(Buffer);
-        expect(file.readAsBufferSync()).to.be.instanceOf(Buffer);
+    it('read contents as string', async () => {
+        expect(await file.read()).to.be.a('string');
+        expect(await file.readText()).to.be.a('string');
+        expect(file.readSync()).to.be.a('string');
+        expect(file.readTextSync()).to.be.a('string');
+    });
+
+    it('read contents as bytes', async () => {
+        expect(await file.readBytes()).to.be.instanceOf(Uint8Array);
+        expect(file.readBytesSync()).to.be.instanceOf(Uint8Array);
     });
 
     it('read contents by import', async () => {
