@@ -54,13 +54,32 @@ describe('Dest', () => {
             new Blob(['transform']).stream().pipeTo(file.contents.writable),
             file.copyTo(out + '/n')
         ]);
-        expect(['a', 'b', 'c', 'd', 'e', 'f', 'k', 'l', 'm', 'n'].map(read)).to.eql(['string', 'buffer', 'bytes', 'web', 'node', 'gen', 'blob', 'ui16', 'view', 'transform']);
+        file.contents = new TextEncoderStream();
+        await Promise.all([
+            ReadableStream.from(['encoder']).pipeTo(file.contents.writable),
+            file.copyTo(out + '/o')
+        ]);
+        file.contents = new TextDecoderStream();
+        await Promise.all([
+            new Blob(['decoder']).stream().pipeTo(file.contents.writable),
+            file.copyTo(out + '/p')
+        ]);
+        file.contents = new DecompressionStream('gzip');
+        await Promise.all([
+            new Blob(['gzip']).stream().pipeThrough(new CompressionStream('gzip')).pipeTo(file.contents.writable),
+            file.copyTo(out + '/q')
+        ]);
+        file.contents = new SharedArrayBuffer(6);
+        new Uint8Array(file.contents).set(new TextEncoder().encode('shared'));
+        await file.copyTo(out + '/r');
+        expect(['a', 'b', 'c', 'd', 'e', 'f', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r'].map(read)).to.eql(['string', 'buffer', 'bytes', 'web', 'node', 'gen', 'blob', 'ui16', 'view', 'transform', 'encoder', 'decoder', 'gzip', 'shared']);
         file.contents = { a: 1 };
         await file.copyTo(out + '/g');
         await file.copyTo(out + '/h', { serialize: (obj, src, dest) => src.base + ':' + dest.base + ':' + Object.keys(obj) });
         file.contents = 42;
         await file.copyTo(out + '/i');
-        expect(['g', 'h', 'i'].map(read)).to.eql(['{"a":1}', 'c.js:h:a', '42']);
+        await file.copyTo(out + '/s', { serialize: num => new TextEncoder().encode('ab' + num).buffer });
+        expect(['g', 'h', 'i', 's'].map(read)).to.eql(['{"a":1}', 'c.js:h:a', '42', 'ab42']);
         file.contents = () => {};
         let err;
         await file.copyTo(out + '/j').catch(e => err = e);

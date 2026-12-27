@@ -141,8 +141,8 @@ Name | Description
 `read(opts?)` | Read contents. Returns a `string` or bytes based on encoding
 `readText(opts?)` | Read contents as a `string`. Throws if no encoding is set
 `readBytes(opts?)` | Read contents as bytes
-`write(data, opts?)` | Write data
-`append(data, opts?)` | Append data
+`write(data, opts?)` | Write data, a `string` or bytes
+`append(data, opts?)` | Append data, a `string` or bytes
 `mkdir()` | Create the parent directory and its parents, or the path itself if the file is a directory. No error if it exists
 `remove(opts?)` | Remove a file or empty directory. Pass `{ recursive: true }` to remove a directory and its contents. No error if it doesn't exist
 `copyTo(dest, opts?)` | Copy to `dest`, a `File` or path. Creates parent directories. Returns a promise with the dest `File`. See [copying](#copying)
@@ -161,8 +161,8 @@ Name | Description
 `isBlockDevice()` | Returns `true` if type is a block device
 `isCharacterDevice()` | Returns `true` if type is a character device
 `isString()` | Returns `true` if `contents` is a `string`
-`isBytes()` | Returns `true` if `contents` is bytes, like a typed array or node buffer
-`isStream()` | Returns `true` if `contents` is a readable or transform `stream`
+`isBytes()` | Returns `true` if `contents` is bytes: a typed array, node buffer, `DataView`, `ArrayBuffer`, or `SharedArrayBuffer`
+`isStream()` | Returns `true` if `contents` is a `stream` that can be read from, including transform, compression, and text encoding streams
 `isModule()` | Returns `true` if `contents` is a module
 `isNull()` | Returns `true` if `contents` is `null`
 `isNil()` | Returns `true` if `contents` is `null` or `undefined`
@@ -176,10 +176,10 @@ Contents | Written as
 ---------|-----------
 `null` or `undefined` | The source file's bytes
 `string` | The string, using the file's encoding
-`Buffer`, typed array, `DataView`, `ArrayBuffer` | The bytes
-`ReadableStream`, `Blob` | Piped to dest
-`TransformStream` | Its readable side is piped to dest
-Async iterable, like a node stream | Piped to dest
+`Buffer`, typed array, `DataView`, `ArrayBuffer`, `SharedArrayBuffer` | The bytes
+`ReadableStream`, node readable stream, `Blob` | Piped to dest
+`TransformStream`, compression and text encoding streams | The readable side is piped to dest
+Async iterable, like a generator | Piped to dest
 Anything else | Passed to the `serialize` function, then written. Default is `JSON.stringify`
 
 The `serialize` function receives `contents, file, dest` and returns a `string` or bytes. If it returns anything else a `FileError` is thrown. It can be set as an option on `walk`, `dest`, or `File`, or passed to `copyTo` directly

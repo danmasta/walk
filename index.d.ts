@@ -9,7 +9,11 @@ export const FILETYPE: {
     readonly CHAR: 64
 };
 
-export type Bytes = ArrayBufferView;
+// Typed arrays, node buffers, and data views
+export type View = ArrayBufferView;
+
+// Note: File wraps array buffers in a Uint8Array, adapters only get views
+export type Bytes = View | ArrayBuffer | SharedArrayBuffer;
 
 // Converts file contents to a string or bytes when copying
 export type Serialize = (contents: any, file: File, dest: File) => string | Bytes | Promise<string | Bytes>;
@@ -72,10 +76,10 @@ export class FSAdapter {
     realpathSync (path: string): string;
     read (path: string, opts?: ReadOptions): Promise<string | Uint8Array>;
     readSync (path: string, opts?: ReadOptions): string | Uint8Array;
-    write (path: string, data: string | Bytes, opts?: WriteOptions): Promise<void>;
-    writeSync (path: string, data: string | Bytes, opts?: WriteOptions): void;
-    append (path: string, data: string | Bytes, opts?: WriteOptions): Promise<void>;
-    appendSync (path: string, data: string | Bytes, opts?: WriteOptions): void;
+    write (path: string, data: string | View, opts?: WriteOptions): Promise<void>;
+    writeSync (path: string, data: string | View, opts?: WriteOptions): void;
+    append (path: string, data: string | View, opts?: WriteOptions): Promise<void>;
+    appendSync (path: string, data: string | View, opts?: WriteOptions): void;
     mkdir (path: string): Promise<void>;
     mkdirSync (path: string): void;
     remove (path: string, opts?: RemoveOptions): Promise<void>;
@@ -83,7 +87,7 @@ export class FSAdapter {
     slice (path: string, start: number, end: number): Promise<Uint8Array>;
     sliceSync (path: string, start: number, end: number): Uint8Array;
     readable (path: string, opts?: object): ReadableStream<Uint8Array>;
-    writable (path: string, opts?: object): WritableStream<string | Bytes>;
+    writable (path: string, opts?: object): WritableStream<string | View>;
     import (path: string, ext?: string): Promise<any>;
 }
 
@@ -141,7 +145,8 @@ export class File {
     copyTo (dest: File | string, opts?: CopyOptions): Promise<File | undefined>;
     moveTo (dest: File | string, opts?: CopyOptions): Promise<File | undefined>;
     readable (opts?: object): ReadableStream<Uint8Array>;
-    writable (opts?: object): WritableStream<string | Bytes>;
+    // Note: Chunks go to the adapter as is, so no array buffers
+    writable (opts?: object): WritableStream<string | View>;
     import (): Promise<any>;
     isModule (): boolean;
     isBytes (): boolean;

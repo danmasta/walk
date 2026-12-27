@@ -75,7 +75,8 @@ describe('File', () => {
         expect(check(new Uint8Array(1)).isBytes()).to.be.true;
         expect(check(Buffer.from('a')).isBytes()).to.be.true;
         expect(check(new DataView(new ArrayBuffer(1))).isBytes()).to.be.true;
-        expect(check(new ArrayBuffer(1)).isBytes()).to.be.false;
+        expect(check(new ArrayBuffer(1)).isBytes()).to.be.true;
+        expect(check(new SharedArrayBuffer(1)).isBytes()).to.be.true;
         expect(check('a').isBytes()).to.be.false;
         expect(check('a').isString()).to.be.true;
         expect(check(null).isNull()).to.be.true;
@@ -84,6 +85,8 @@ describe('File', () => {
         expect(check(Readable.from(['a'])).isStream()).to.be.true;
         expect(check(new Transform()).isStream()).to.be.true;
         expect(check(new TransformStream()).isStream()).to.be.true;
+        expect(check(new CompressionStream('gzip')).isStream()).to.be.true;
+        expect(check(new TextEncoderStream()).isStream()).to.be.true;
         expect(check(new Writable()).isStream()).to.be.false;
         expect(check(new WritableStream()).isStream()).to.be.false;
         expect(check({ pipe () {}, pipeTo () {} }).isStream()).to.be.false;
@@ -126,6 +129,15 @@ describe('File', () => {
         expect(await out.read()).to.equal('abc');
         out.writeSync('d');
         expect(out.readSync()).to.equal('d');
+        let bytes = str => new TextEncoder().encode(str);
+        let shared = new SharedArrayBuffer(1);
+        new Uint8Array(shared).set(bytes('f'));
+        await out.write(bytes('e').buffer);
+        await out.append(shared);
+        out.appendSync(bytes('g').buffer);
+        expect(await out.read()).to.equal('efg');
+        out.writeSync(shared);
+        expect(out.readSync()).to.equal('f');
         let writer = out.writable().getWriter();
         await writer.write(new TextEncoder().encode('stream'));
         await writer.close();
